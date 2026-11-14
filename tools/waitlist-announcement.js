@@ -40,12 +40,12 @@ const SEGMENTS = {
     preheader: 'You asked to be first. The exclusive 8-week AI Product Management cohort is open, and your waitlist price is ₹30,000. Only 30 seats.',
     pill: 'Waitlist members first',
     headline: 'You asked to be first. Enrolment is now open.',
-    intro: 'you joined the waitlist for our exclusive 8-week AI Product Management cohort, so you are hearing this before anyone else. There are only <strong style="color:#111827;">30 seats</strong>, and classes start on <strong style="color:#111827;">Saturday, 12 December 2026</strong>.',
+    intro: 'you joined the waitlist for our exclusive 8-week AI Product Management cohort, so you are hearing this before anyone else. There are only <strong style="color:#111827;">30 seats</strong>, and classes start on <strong style="color:#111827;">Sunday, 3 January 2027</strong>.',
     offer: 'As a waitlist member, you get a price that is not available on the website.',
     offerLabel: 'Your waitlist price',
     emailNote: 'the email address you used to join the waitlist',
     reason: 'you joined the AI PM waitlist at pmpathshala.com',
-    textIntro: 'You joined the waitlist for our exclusive 8-week AI Product Management cohort, so you are hearing this before anyone else. There are only 30 seats, and classes start on Saturday, 12 December 2026.',
+    textIntro: 'You joined the waitlist for our exclusive 8-week AI Product Management cohort, so you are hearing this before anyone else. There are only 30 seats, and classes start on Sunday, 3 January 2027.',
     textOffer: 'As a waitlist member, you get a price that is not available on the website.',
   },
   quiz: {
@@ -53,12 +53,12 @@ const SEGMENTS = {
     preheader: 'Thanks for taking the AI PM quiz. Enrolment for the exclusive 8-week AI Product Management cohort is open, and we are giving you ₹30,000 as a thank-you. Only 30 seats.',
     pill: 'A thank-you for taking the quiz',
     headline: 'You took the AI PM quiz. Here is your next step.',
-    intro: 'thank you for taking the AI PM quiz. Enrolment for our exclusive 8-week AI Product Management cohort is now open. There are only <strong style="color:#111827;">30 seats</strong>, and classes start on <strong style="color:#111827;">Saturday, 12 December 2026</strong>.',
+    intro: 'thank you for taking the AI PM quiz. Enrolment for our exclusive 8-week AI Product Management cohort is now open. There are only <strong style="color:#111827;">30 seats</strong>, and classes start on <strong style="color:#111827;">Sunday, 3 January 2027</strong>.',
     offer: 'As a thank-you from PMpathshala for taking the quiz, we are giving you a special price that is not available on the website.',
     offerLabel: 'Your thank-you price',
     emailNote: 'the email address you used for the quiz',
     reason: 'you took the AI PM quiz at pmpathshala.com',
-    textIntro: 'Thank you for taking the AI PM quiz. Enrolment for our exclusive 8-week AI Product Management cohort is now open. There are only 30 seats, and classes start on Saturday, 12 December 2026.',
+    textIntro: 'Thank you for taking the AI PM quiz. Enrolment for our exclusive 8-week AI Product Management cohort is now open. There are only 30 seats, and classes start on Sunday, 3 January 2027.',
     textOffer: 'As a thank-you from PMpathshala for taking the quiz, we are giving you a special price that is not available on the website.',
   },
 };
@@ -145,7 +145,7 @@ function buildEmail({ firstName, link, segment }) {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:6px;">
                 <tr>
                   <td style="padding:12px 0;border-bottom:1px solid #e5e7f0;font-size:13px;color:#6b7280;width:34%;vertical-align:top;">Starts</td>
-                  <td style="padding:12px 0;border-bottom:1px solid #e5e7f0;font-size:14px;color:#111827;font-weight:600;vertical-align:top;">Saturday, 12 December 2026</td>
+                  <td style="padding:12px 0;border-bottom:1px solid #e5e7f0;font-size:14px;color:#111827;font-weight:600;vertical-align:top;">Sunday, 3 January 2027</td>
                 </tr>
                 <tr>
                   <td style="padding:12px 0;border-bottom:1px solid #e5e7f0;font-size:13px;color:#6b7280;vertical-align:top;">Schedule</td>
@@ -213,7 +213,7 @@ function buildEmail({ firstName, link, segment }) {
     '15+ years in product management · 150+ students trained · 4.9★ course rating',
     'Our students work at Scotiabank, Capgemini and Microsoft.',
     '',
-    'Starts: Saturday, 12 December 2026',
+    'Starts: Sunday, 3 January 2027',
     'Schedule: Every Saturday & Sunday, 2 PM – 5 PM IST',
     'Duration: 8 weeks',
     'Seats: 30 only',
