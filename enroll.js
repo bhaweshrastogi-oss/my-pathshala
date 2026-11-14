@@ -25,7 +25,7 @@ const CFG = {
       // Personal waitlist link price (server re-checks: lib/courses.js + lib/waitlist.js)
       waitlistPrice : '₹30,000',
       waitlistAmount: 30000,
-      batch  : 'Starts 12 December 2026 · Saturdays & Sundays · 2 PM – 5 PM IST',
+      batch  : 'Starts 3 January 2027 · Saturdays & Sundays · 2 PM – 5 PM IST',
     }
   },
 
@@ -63,7 +63,7 @@ const CURRICULUM = {
 };
 
 const FAQS = [
-  { q:'When does the AI PM cohort start?', a:'The AI Product Manager cohort starts on Saturday, 12 December 2026. Classes run every Saturday and Sunday, 2 PM – 5 PM IST. Enrolment is open now — use the Enrol button to reserve your seat (30 seats only).' },
+  { q:'When does the AI PM cohort start?', a:'The AI Product Manager cohort starts on Sunday, 3 January 2027. Classes run every Saturday and Sunday, 2 PM – 5 PM IST. Enrolment is open now — use the Enrol button to reserve your seat (30 seats only).' },
   { q:'Do I need prior PM experience?', a:'No — the AI PM course starts with a foundations week covering core PM concepts before it gets into AI-specific material, so you don\'t need to have completed another course first. Some prior exposure to product work helps, but it isn\'t required.' },
   { q:'What are the class timings?',    a:'Both courses run on weekends (Saturday & Sunday). Basic to Advanced PM: 9:30 AM – 12:30 PM IST. AI Product Manager: 2 PM – 5 PM IST. All sessions are recorded and shared within 24 hours.' },
   { q:'Are sessions live or recorded?', a:'Every session is live on Zoom with full interaction — polls, breakouts, Q&A. Recordings are available within 24 hours and remain accessible for 1 year.' },
