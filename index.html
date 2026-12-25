@@ -17,6 +17,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="webinar.css">
 <style>
 /* ═══ TRUST BAR ═══ */
 #trust {
@@ -434,6 +435,70 @@
 .phone-row .phone-cc { flex: 0 0 38%; max-width: 170px; padding-right: 0.4rem; }
 .phone-row input { flex: 1 1 auto; min-width: 0; }
 select.field-input { cursor: pointer; }
+/* Homepage hero · AI Product Lab, scoped to this single illustrative case study. */
+.workspace.aipm-case {
+  width:100%;min-width:0;max-width:540px;margin:0 auto;
+  color:#f7f3ff;background:linear-gradient(155deg,#1a1539 0%,#241b4c 70%,#302064 100%);
+  border:1px solid #aa8fff44;border-radius:19px;
+  box-shadow:0 22px 52px #100a2a50, inset 0 1px 0 #cbbaff18;
+  animation:none;
+}
+.aipm-case-top { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;border-bottom:1px solid #bba6ff26; }
+.aipm-case-brand { display:flex;align-items:center;gap:9px;font-size:.92rem;font-weight:700;color:#f8f4ff;white-space:nowrap; }
+.aipm-case-mark { width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:linear-gradient(145deg,#6150db,#863ddd);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 10px #20103655; }
+.aipm-case-caption { font-size:.65rem;font-weight:600;color:#d6c7fa;text-align:right;line-height:1.35; }
+.aipm-case-body { padding:20px 19px 19px; }
+.aipm-case h2 { margin:0 0 7px;color:#fff;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(1.55rem,2.1vw,2rem);letter-spacing:-.02em;line-height:1.17; }
+.aipm-case-objective { margin:0 0 19px;color:#e0d7f6;font-size:.81rem;line-height:1.55; }
+.aipm-case-label { color:#d4c6fa;font-weight:700;font-size:.69rem;line-height:1.4;margin:0 0 9px; }
+.aipm-case-flow {
+  padding:0;margin:0 0 18px;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+}
+.aipm-case-flow li {
+  position:relative;min-width:0;padding:11px 8px;display:flex;flex-direction:column;gap:6px;justify-content:center;
+  border:1px solid #ae98f942;background:#ffffff08;border-radius:9px;min-height:67px;
+}
+.aipm-case-flow li:nth-child(2) { border-color:#a78bfa87;background:linear-gradient(135deg,#7c3aed31,#6250d626); }
+.aipm-case-flow li:not(:last-child)::after {
+  content:"";position:absolute;left:100%;top:50%;width:14px;height:1px;background:#beaff0;opacity:.85;
+}
+.aipm-case-flow li:not(:last-child)::before {
+  content:"";position:absolute;left:calc(100% + 8px);top:calc(50% - 3px);width:6px;height:6px;
+  border-top:1px solid #beaff0;border-right:1px solid #beaff0;transform:rotate(45deg);z-index:1;
+}
+.aipm-case-node-head { color:#c9b7f5;font-size:.64rem;font-weight:600;line-height:1.25; }
+.aipm-case-flow strong { color:#fff;font-size:.78rem;font-weight:700;line-height:1.32;overflow-wrap:anywhere; }
+.aipm-case-metrics { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 17px;padding:0;list-style:none; }
+.aipm-case-metrics li {
+  display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid #b6a4f229;border-radius:7px;
+  background:#ffffff07;color:#ede5ff;font-size:.72rem;font-weight:500;line-height:1.4;
+}
+.aipm-case-metric-dot { flex:none;width:5px;height:5px;border-radius:50%;background:#a78bfa; }
+.aipm-case-decision { padding:12px 13px;border-left:3px solid #67e8f9;border-radius:7px;background:#67e8f910; }
+.aipm-case-decision-line { display:flex;align-items:center;gap:6px;color:#a5f3fc;font-size:.73rem;font-weight:700;margin-bottom:5px; }
+.aipm-case-decision-dot { width:6px;height:6px;border-radius:50%;background:#67e8f9;flex:none; }
+.aipm-case-decision p { margin:0;color:#f0eaff;font-size:.75rem;line-height:1.55; }
+@media(max-width:640px) {
+  .workspace.aipm-case {border-radius:15px;}
+  .aipm-case-top {padding:12px 15px;}
+  .aipm-case-body {padding:16px 15px;}
+  .aipm-case-brand {font-size:.84rem;}
+  .aipm-case-caption {font-size:.63rem;}
+  .aipm-case-flow {gap:12px;}
+  .aipm-case-flow li {padding:10px 6px;}
+  .aipm-case-flow li:not(:last-child)::after {width:12px;}
+  .aipm-case-flow li:not(:last-child)::before {left:calc(100% + 6px);}
+  .aipm-case-flow strong {font-size:.73rem;}
+  .aipm-case-metrics li {font-size:.69rem;padding:7px;}
+}
+@media(max-width:340px) {
+  .aipm-case-top {align-items:flex-start;gap:8px;}
+  .aipm-case-flow {grid-template-columns:1fr;gap:8px;}
+  .aipm-case-flow li {min-height:0;padding:9px 11px;gap:3px;}
+  .aipm-case-flow li::after,.aipm-case-flow li::before {display:none;}
+  .aipm-case-metrics {grid-template-columns:1fr;}
+}
+
 </style>
 </head>
 <body>
@@ -468,6 +533,47 @@ select.field-input { cursor: pointer; }
   <div class="hamburger" id="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
 </nav>
  
+<!-- PMpathshala webinar campaign: automatically hidden after 8 January 2027 (IST). -->
+<section class="wb-campaign" data-wb-campaign aria-labelledby="wb-hero-title" hidden>
+  <div class="wb-campaign-inner">
+    <div class="wb-campaign-copy">
+      <p class="wb-kicker"><span class="wb-dot"></span> FREE LIVE WEBINAR</p>
+      <h2 id="wb-hero-title">Make your move into <em>AI Product Management</em></h2>
+      <p class="wb-campaign-meta"><time datetime="2027-01-08">Friday, 8 January 2027</time><span>90-minute live session</span><span>Time to be announced</span></p>
+    </div>
+    <div class="wb-actions">
+      <a class="wb-button" href="webinar.html#register" data-wb-open>Register for free <span aria-hidden="true">→</span></a>
+      <a class="wb-text-link" href="webinar.html">Webinar details</a>
+    </div>
+  </div>
+</section>
+<dialog class="wb-dialog" id="wb-dialog" aria-labelledby="wb-dialog-title">
+  <div class="wb-dialog-content">
+    <button type="button" class="wb-close" data-wb-close aria-label="Close webinar registration">×</button>
+    <p class="wb-kicker"><span class="wb-dot"></span> FREE LIVE WEBINAR · 8 JAN 2027</p>
+    <h2 id="wb-dialog-title">AI PM webinar registration</h2>
+    <p class="wb-dialog-meta">90 minutes · Time to be announced</p>
+    <form class="wb-form" data-wb-form hidden>
+  <p class="wb-intro">Reserve your place. All six fields are required.</p>
+  <div class="wb-fields">
+    <label class="wb-field wb-wide"><span>Full name <span aria-hidden="true">*</span></span><input name="name" autocomplete="name" maxlength="100" required placeholder="Your full name"></label>
+    <label class="wb-field"><span>Email address <span aria-hidden="true">*</span></span><input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
+    <label class="wb-field"><span>Mobile number <span aria-hidden="true">*</span></span><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="+91 98765 43210"><small>Include your country code.</small></label>
+    <label class="wb-field"><span>Work experience <span aria-hidden="true">*</span></span><select name="experience" required><option value="" selected disabled>Select an option</option><option value="Student / Fresher">Student / Fresher</option><option value="0–2 years">0–2 years</option><option value="2–5 years">2–5 years</option><option value="5–10 years">5–10 years</option><option value="10–15 years">10–15 years</option><option value="15+ years">15+ years</option></select></label>
+    <label class="wb-field"><span>AI knowledge <span aria-hidden="true">*</span></span><select name="aiKnowledge" required><option value="" selected disabled>Select an option</option><option value="Absolute beginner">Absolute beginner</option><option value="Basic awareness">Basic awareness</option><option value="Familiar with AI tools">Familiar with AI tools</option><option value="Intermediate">Intermediate</option><option value="Advanced / Hands-on">Advanced / Hands-on</option></select></label>
+    <div class="wb-wide"><label class="wb-field"><span>Career goal <span aria-hidden="true">*</span></span><select name="careerGoal" required><option value="" selected disabled>Select an option</option><option value="Transition into AI PM">Transition into AI PM</option><option value="Upskill as an existing PM">Upskill as an existing PM</option><option value="Build AI products">Build AI products</option><option value="Transition from a technical role">Transition from a technical role</option><option value="Explore AI career opportunities">Explore AI career opportunities</option><option value="Other">Other</option></select></label></div>
+    <label class="wb-field wb-wide" data-wb-other hidden><span>Tell us your career goal <span aria-hidden="true">*</span></span><textarea name="otherGoal" maxlength="250" rows="2" disabled placeholder="What would you like to achieve?"></textarea></label>
+  </div>
+  <div class="wb-honeypot" aria-hidden="true"><label>Leave this field blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <label class="wb-consent"><input name="consent" type="checkbox" required><span>I agree to receive communications about this webinar and have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+  <button type="submit" class="wb-button wb-submit">Register for free <span aria-hidden="true">→</span></button>
+  <p class="wb-note">No payment required. The joining details will be shared by email.</p>
+</form>
+<div class="wb-status" data-wb-status role="status" aria-live="polite" tabindex="-1" hidden></div>
+<noscript><p class="wb-note">Enable JavaScript to register. For assistance, contact <a href="mailto:support@pmpathshala.com">support@pmpathshala.com</a>.</p></noscript>
+  </div>
+</dialog>
+
 <!-- ═══ HERO ═══ -->
 <section id="home">
   <div class="hero-grid">
@@ -493,41 +599,34 @@ select.field-input { cursor: pointer; }
       </div>
     </div>
 
-    <!-- The one deliberate bold moment: a real mockup of agentic AI inside PM work -->
-    <div class="workspace">
-      <div class="workspace-bar">
-        <span class="workspace-dot"></span><span class="workspace-dot"></span><span class="workspace-dot"></span>
-        <span class="workspace-label">AI PM Workspace</span>
+    <!-- Illustrative AI product case study, not a live tool or a claim of measured results. -->
+    <aside class="workspace aipm-case" aria-labelledby="aipm-case-title">
+      <div class="aipm-case-top">
+        <div class="aipm-case-brand"><span class="aipm-case-mark" aria-hidden="true">AI</span> Product Lab</div>
+        <span class="aipm-case-caption">Illustrative case study</span>
       </div>
-      <div class="workspace-body">
-        <div class="workspace-prompt">
-          <div class="workspace-prompt-icon">PM</div>
-          <div class="workspace-prompt-text">Turn this week's support thread into a prioritised fix list for the sprint.</div>
-        </div>
-        <div class="workspace-output-label">Agent output</div>
-        <div class="workspace-row">
-          <span class="workspace-priority p0">P0</span>
-          <div>
-            <div class="workspace-row-text">Checkout fails on UPI retries after failed OTP</div>
-            <div class="workspace-row-why">Affects 12% of sessions · blocks revenue</div>
-          </div>
-        </div>
-        <div class="workspace-row">
-          <span class="workspace-priority p1">P1</span>
-          <div>
-            <div class="workspace-row-text">Onboarding tooltip overlaps CTA on small screens</div>
-            <div class="workspace-row-why">Cosmetic, but 40% of traffic is mobile</div>
-          </div>
-        </div>
-        <div class="workspace-row">
-          <span class="workspace-priority p2">P2</span>
-          <div>
-            <div class="workspace-row-text">Add export-to-CSV for the reports tab</div>
-            <div class="workspace-row-why">Requested 6 times this month, no urgency</div>
-          </div>
+      <div class="aipm-case-body">
+        <h2 id="aipm-case-title">AI Support Copilot</h2>
+        <p class="aipm-case-objective">Resolve customer issues faster without compromising answer quality.</p>
+        <div class="aipm-case-label">Solution architecture</div>
+        <ol class="aipm-case-flow" aria-label="Example AI solution workflow">
+          <li><span class="aipm-case-node-head">Input</span><strong>Customer query</strong></li>
+          <li><span class="aipm-case-node-head">AI system</span><strong>RAG + LLM</strong></li>
+          <li><span class="aipm-case-node-head">Output</span><strong>Cited answer</strong></li>
+        </ol>
+        <div class="aipm-case-label">Evaluation scorecard</div>
+        <ul class="aipm-case-metrics" aria-label="Metrics to evaluate before launch">
+          <li><span class="aipm-case-metric-dot"></span> Answer accuracy</li>
+          <li><span class="aipm-case-metric-dot"></span> Task success</li>
+          <li><span class="aipm-case-metric-dot"></span> P95 latency</li>
+          <li><span class="aipm-case-metric-dot"></span> Cost per resolved case</li>
+        </ul>
+        <div class="aipm-case-decision">
+          <div class="aipm-case-decision-line"><span class="aipm-case-decision-dot" aria-hidden="true"></span> Launch decision</div>
+          <p>Pilot with human escalation. Scale only when quality, safety and cost targets are met.</p>
         </div>
       </div>
-    </div>
+    </aside>
   </div>
 </section>
  
@@ -1065,6 +1164,7 @@ select.field-input { cursor: pointer; }
  
 <script src="https://mercury.phonepe.com/web/bundle/checkout.js"></script>
 <script src="main.js"></script>
+<script src="webinar.js" defer></script>
 <script src="enroll.js"></script>
 </body>
 </html>
