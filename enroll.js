@@ -20,8 +20,8 @@ const CFG = {
     },
     ai: {
       name   : 'AI Product Manager',
-      price  : '₹40,000',
-      amount : 40000,
+      price  : '₹1',
+      amount : 1,
       // Personal waitlist link price (server re-checks: lib/courses.js + lib/waitlist.js)
       waitlistPrice : '₹30,000',
       waitlistAmount: 30000,
