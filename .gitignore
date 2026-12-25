@@ -3,3 +3,8 @@
 .env.*
 !.env.example
 node_modules/
+
+# Local credentials and private exports (never commit)
+*.pem
+*.key
+private-exports/

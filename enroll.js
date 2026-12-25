@@ -6,8 +6,6 @@
 
 // ── CONFIG ──────────────────────────
 const CFG = {
-  web3forms_key : 'cf83d387-9bb4-4849-a2aa-d982c809155e',
-
   // PhonePe: client_secret + OAuth happen only on the server (/api/create-payment).
   // Deploy this repo (or /api folder) on Vercel and set env vars there.
 
@@ -310,48 +308,25 @@ async function handleSubmit() {
 
   enrollData = { name, email, phone, countryCode, experience, course: finalCourse, courseKey: selectedCourse, offerToken: usedOfferToken, orderRef, timestamp };
 
-  // ── 1. Push to Web3Forms (with timestamp) ────────────
-  // This fires a notification email to Bhawesh immediately on form submission
+  // Lead capture uses the server-side key; checkout remains independent.
+  let leadSaved = false;
   try {
-    await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        access_key : CFG.web3forms_key,
-        subject    : `🎓 New Enrollment Lead: ${finalCourse.name} — ${name}`,
-        from_name  : 'PMpathshala Enrollment',
-        name, email, phone,
-        experience,
-        offer      : usedOfferToken ? 'WAITLIST ₹30,000 link' : 'public price',
-        course     : finalCourse.name,
-        amount     : finalCourse.price,
-        batch      : finalCourse.batch,
-        order_ref  : orderRef,
-        timestamp  : timestamp,   // ← IST timestamp included
-        status     : 'LEAD_CAPTURED — Awaiting Payment',
-        message    : [
-          `📋 NEW ENROLLMENT LEAD`,
-          `────────────────────`,
-          `Name      : ${name}`,
-          `Email     : ${email}`,
-          `Phone     : ${phone}`,
-          `Experience: ${experience}`,
-          `Price Type: ${usedOfferToken ? 'Waitlist link' : 'Public'}`,
-          `Course    : ${finalCourse.name}`,
-          `Amount    : ${finalCourse.price}`,
-          `Batch     : ${finalCourse.batch}`,
-          `Order Ref : ${orderRef}`,
-          `Timestamp : ${timestamp} IST`,
-          `Status    : Lead captured — redirecting to PhonePe`,
-          `────────────────────`,
-        ].join('\n'),
-      })
+    await window.PMPFormApi.submit('/api/enrollment-lead', {
+      event: 'lead', name, email, phone, experience, course_key: selectedCourse,
+      offer_token: usedOfferToken || undefined, order_ref: orderRef, consent: agree,
+      website: document.getElementById('enrollment-website')?.value || ''
     });
-  } catch(err) { console.warn('Web3Forms (non-blocking):', err); }
+    leadSaved = true;
+  } catch (_) {
+    console.warn('Enrollment lead submission could not be verified.');
+    alert('We could not verify that your enrolment details were saved. You can still continue to payment. Keep your order reference and contact support if needed.');
+  }
 
   // ── 2. Show success micro-state ──────────────
   document.getElementById('form-wrap').style.display    = 'none';
   document.getElementById('form-success').style.display = '';
+  document.querySelector('#form-success h4').textContent = leadSaved ? 'Details saved!' : 'Continue to payment';
+  document.querySelector('#form-success p').textContent = leadSaved ? 'Redirecting you to secure payment…' : 'Lead notification could not be verified. Continuing to secure payment…';
 
   setTimeout(() => {
     closeModal();
@@ -586,32 +561,10 @@ function showContactFallback(debugMsg) {
 
 // ── PAYMENT INITIATED NOTIFICATION ──────────────────────────
 async function notifyPaymentInitiated(orderRef, name, email, course, timestamp) {
-  await fetch('https://api.web3forms.com/submit', {
-    method : 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body   : JSON.stringify({
-      access_key : CFG.web3forms_key,
-      subject    : `💳 Payment Initiated: ${course.name} — ${name}`,
-      from_name  : 'PMpathshala Payments',
-      name, email,
-      order_ref  : orderRef,
-      course     : course.name,
-      amount     : course.price,
-      timestamp  : timestamp,
-      status     : 'PAYMENT_INITIATED — Redirected to PhonePe',
-      message    : [
-        `💳 PAYMENT INITIATED`,
-        `────────────────────`,
-        `Name      : ${name}`,
-        `Email     : ${email}`,
-        `Course    : ${course.name}`,
-        `Amount    : ${course.price}`,
-        `Order Ref : ${orderRef}`,
-        `Timestamp : ${timestamp} IST`,
-        `Status    : Student redirected to PhonePe checkout`,
-        `────────────────────`,
-      ].join('\n'),
-    })
+  return window.PMPFormApi.submit('/api/enrollment-lead', {
+    event: 'payment_initiated', name, email, phone: enrollData.phone,
+    experience: enrollData.experience, course_key: enrollData.courseKey || selectedCourse,
+    offer_token: enrollData.offerToken || undefined, order_ref: orderRef, website: ''
   });
 }
 
@@ -620,7 +573,7 @@ async function notifyPaymentInitiated(orderRef, name, email, course, timestamp) 
 // this function is triggered to:
 //   1. Verify the payment server-side
 //   2. Show the confirmation screen
-//   3. Send a confirmation email notification via Web3Forms
+//   3. Request a server-verified admin payment review notification
 //   4. Trigger the student email via backend
 async function handlePaymentReturn() {
   const params = new URLSearchParams(window.location.search);
@@ -704,41 +657,14 @@ async function confirmPaymentSuccess() {
     });
   } catch (e) { console.warn('Student confirmation email request failed:', e); }
 
-  // ── 2. Admin notice to Bhawesh via Web3Forms ──
+  // Admin review notice: server verifies the PhonePe order, not the browser's contact identity.
   try {
-    await fetch('https://api.web3forms.com/submit', {
-      method : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body   : JSON.stringify({
-        access_key : CFG.web3forms_key,
-        subject    : `✅ PAYMENT CONFIRMED: ${course.name} — ${name}`,
-        from_name  : 'PMpathshala Payments',
-        name, email, phone,
-        experience : enrollData.experience || '',
-        course     : course.name,
-        amount     : course.price,
-        order_ref  : orderRef,
-        timestamp  : timestamp,
-        confirmed_at: nowIST(),
-        status     : 'PAYMENT_CONFIRMED ✅',
-        message    : [
-          `✅ PAYMENT CONFIRMED`,
-          `══════════════════════════`,
-          `Name         : ${name}`,
-          `Email        : ${email}`,
-          `Phone        : ${phone}`,
-          `Experience   : ${enrollData.experience || '—'}`,
-          `Course       : ${course.name}`,
-          `Amount       : ${course.price}`,
-          `Order Ref    : ${orderRef}`,
-          `Lead Time    : ${timestamp} IST`,
-          `Confirmed At : ${nowIST()} IST`,
-          `══════════════════════════`,
-          `ACTION: Send WhatsApp & batch joining instructions to student.`,
-        ].join('\n'),
-      })
+    await window.PMPFormApi.submit('/api/enrollment-lead', {
+      event: 'payment_review', name, email, phone, experience: enrollData.experience,
+      course_key: enrollData.courseKey || selectedCourse,
+      offer_token: enrollData.offerToken || undefined, order_ref: orderRef, website: ''
     });
-  } catch(e) { console.warn('Admin notification:', e); }
+  } catch (_) { console.warn('Payment review notification could not be verified.'); }
 }
 
 

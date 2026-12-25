@@ -2,13 +2,8 @@
    PMpathshala — quiz.js
    Handles: pre-homepage gate → lead capture (Web3Forms) → 5-question
             PM quiz → score → reveal homepage underneath.
-   Separate Web3Forms key from enroll.js by design — keeps quiz-lead
-   volume from eating into the enrollment notification quota.
+   Uses the secure quiz endpoint. Load form-api.js before this script if reactivated.
    ════════════════════════════════════════════════════════════════ */
-
-const QZ_CFG = {
-  web3forms_key: '7fff73e4-c773-4578-8981-a11b37ef2f8f',
-};
 
 const QZ_QUESTIONS = [
   {
@@ -221,35 +216,15 @@ async function qzSubmitLead(){
   qzLeadInfo = { name, email, phone, timestamp };
 
   try {
-    await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        access_key: QZ_CFG.web3forms_key,
-        subject: `🎮 New Quiz Lead — ${name}`,
-        from_name: 'PMpathshala Quiz',
-        name, email, phone,
-        source: 'PMPathshala Interactive Quiz',
-        timestamp,
-        status: 'QUIZ_LEAD_CAPTURED — Quiz not yet completed',
-        message: [
-          `🎮 NEW QUIZ LEAD`,
-          `────────────────────────`,
-          `Name      : ${name}`,
-          `Email     : ${email}`,
-          `Phone     : ${phone || '—'}`,
-          `Timestamp : ${timestamp} IST`,
-          `Status    : Quiz unlocked — awaiting completion`,
-          `────────────────────────`,
-        ].join('\n'),
-      })
+    await window.PMPFormApi.submit('/api/quiz-lead', {
+      event: 'legacy_started', name, email, phone, website: ''
     });
     qzTrack('lead_form_submitted', qzLeadInfo);
     btn.disabled = false;
     document.getElementById('qz-submit-text').textContent = 'Start the Quiz →';
     qzLaunchQuiz();
   } catch(err){
-    console.warn('Web3Forms (quiz lead):', err);
+    console.warn('Legacy quiz submission could not be verified.');
     btn.disabled = false;
     document.getElementById('qz-submit-text').textContent = 'Start the Quiz →';
     document.getElementById('qz-error-banner').classList.add('show');
