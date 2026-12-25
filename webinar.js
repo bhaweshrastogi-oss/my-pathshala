@@ -5,6 +5,78 @@
   const ENDPOINT = 'https://api.web3forms.com/submit';
   const WEBINAR_FORM_ID = '602ca19b-0bad-4951-a8f9-a327b5d26503';
   const CLOSE_AT = Date.parse('2027-01-09T00:00:00+05:30');
+  const CONFIRM_ENDPOINT = '/api/send-webinar-confirmation';
+  const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  let turnstileLoading;
+  function loadTurnstile() {
+    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
+    if (!turnstileLoading) turnstileLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => { script.remove(); reject(new Error('Verification script timed out')); }, 8000);
+      script.src = TURNSTILE_SCRIPT;
+      script.async = true;
+      script.onload = () => { clearTimeout(timer); window.turnstile?.render ? resolve(window.turnstile) : reject(new Error('Verification unavailable')); };
+      script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('Verification unavailable')); };
+      document.head.appendChild(script);
+    }).catch(error => { turnstileLoading = undefined; throw error; });
+    return turnstileLoading;
+  }
+  async function prepareConfirmation(form, submit) {
+    // GET returns a public site key only. No email or other personal information is sent.
+    let config;
+    try {
+      const response = await fetch(CONFIRM_ENDPOINT, {cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(4000)});
+      if (!response.ok) throw new Error('Email config unavailable');
+      config = await response.json();
+      if (config?.enabled === false) return {mode:'off'};
+      if (config?.enabled !== true || config?.ready !== true || typeof config.siteKey !== 'string') return {mode:'unavailable'};
+    } catch { return {mode:'unavailable'}; }
+    let widget, container, api;
+    try {
+      api = await loadTurnstile();
+      container = document.createElement('div');
+      container.style.maxWidth = '100%';
+      submit.before(container);
+      status(form, 'Please complete the security check if prompted. Your registration will still be submitted if email verification is unavailable.', 'info', false);
+      const token = await new Promise((resolve) => {
+        let settled = false;
+        const finish = value => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } };
+        const timer = setTimeout(() => finish(''), 45000);
+        try {
+          widget = api.render(container, {
+            sitekey: config.siteKey,
+            action: 'webinar-confirmation',
+            appearance: 'interaction-only',
+            size:'flexible',
+            'response-field':false,
+            callback: value => finish(typeof value === 'string' ? value : ''),
+            'error-callback': () => { finish(''); return true; },
+            'expired-callback': () => finish(''),
+            'timeout-callback': () => finish('')
+          });
+        } catch { finish(''); }
+      });
+      return token ? {mode:'resend',token} : {mode:'unavailable'};
+    } catch { return {mode:'unavailable'}; }
+    finally {
+      try { if (widget !== undefined) api.remove(widget); } catch {}
+      container?.remove();
+    }
+  }
+  async function sendConfirmation(email, prepared) {
+    if (prepared.mode === 'off') return 'off';
+    if (prepared.mode !== 'resend') return 'unconfirmed';
+    try {
+      const response = await fetch(CONFIRM_ENDPOINT, {
+        method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'},
+        credentials:'same-origin', cache:'no-store', redirect:'error',
+        body: JSON.stringify({email,token:prepared.token}),
+        signal: AbortSignal.timeout(20000)
+      });
+      const data = await response.json();
+      return response.ok && data?.accepted === true ? 'accepted' : 'unconfirmed';
+    } catch { return 'unconfirmed'; }
+  }
   const campaign = document.querySelector('[data-wb-campaign]');
   const dialog = document.querySelector('#wb-dialog');
   const forms = [...document.querySelectorAll('[data-wb-form]')];
@@ -88,8 +160,16 @@
       submit.textContent = 'Submitting…';
       status(form, 'Submitting your registration. Please wait.', 'info', false);
       try {
-        // Direct browser submission is Web3Forms' documented integration.
-        // Its Pro Auto Responder must be enabled separately in the webinar form settings.
+        // Email preparation must not block or reroute registration through a server.
+        const prepared = await prepareConfirmation(form, submit);
+        // Respect the expiry if a security challenge took time.
+        checkExpiry();
+        if (closed) {
+          form.hidden = true;
+          status(form, 'Registration for this webinar is closed.', 'warning');
+          return;
+        }
+        status(form, 'Submitting your registration. Please wait.', 'info', false);
         const response = await fetch(ENDPOINT, {
           method: 'POST',
           headers: {'Content-Type':'application/json', Accept:'application/json'},
@@ -106,7 +186,17 @@
           form.reset();
           toggleOther(form);
           form.hidden = true;
-          status(form, 'You’re registered! Thanks for reserving your place. Please check your inbox and spam folder for your acknowledgement. We’ll share the webinar timing and joining details soon.', 'success');
+          status(form, 'You’re registered! Preparing your acknowledgement email…', 'success');
+          // The browser calls this API ONLY after a successful Web3Forms response.
+          // Failure to send email cannot undo registration or trigger a form retry.
+          const emailState = await sendConfirmation(payload.email, prepared);
+          if (emailState === 'accepted') {
+            status(form, 'You’re registered! Your acknowledgement has been accepted for sending. Please check your inbox and spam folder. Webinar timing and joining details will be shared soon.', 'success');
+          } else if (emailState === 'off') {
+            status(form, 'You’re registered! Please check your inbox and spam folder for your acknowledgement. We’ll share the webinar details soon.', 'success');
+          } else {
+            status(form, 'You’re registered! We could not verify that your acknowledgement was sent. Your registration is recorded; do not resubmit. If you need assistance, email support@pmpathshala.com.', 'success');
+          }
         } else if ((response.status >= 400 && response.status < 500) && data?.success === false) {
           // An explicit, definitive provider rejection. Do not display provider response bodies.
           status(form, response.status === 429 ? 'Too many requests. Please wait before trying again.' : 'Registration was not accepted. Please contact support@pmpathshala.com.', 'error');
