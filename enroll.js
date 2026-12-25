@@ -14,14 +14,14 @@ const CFG = {
   courses: {
     basic: {
       name   : 'Basic to Advanced Product Management',
-      price  : '₹25000',        
+      price  : '₹25,000',        
       amount : 25000,            
       // batch  : 'August 22, 2026 · Weekends 2 PM – 5 PM IST',  // commented out — restore when next batch date is set
     },
     ai: {
       name   : 'AI Product Manager',
-      price  : '₹1',
-      amount : 1,
+      price  : '₹40,000',
+      amount : 40000,
       // Personal waitlist link price (server re-checks: lib/courses.js + lib/waitlist.js)
       waitlistPrice : '₹30,000',
       waitlistAmount: 30000,
