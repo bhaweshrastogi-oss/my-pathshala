@@ -97,7 +97,7 @@
     forms.forEach(form => {
       if (form.dataset.complete || form.dataset.pending) return;
       form.hidden = true;
-      status(form, 'Registration for the 8 January webinar is closed. Visit PMpathshala for future learning opportunities.', 'warning', false);
+      status(form, 'Registration for the 10 January webinar is closed. Visit PMpathshala for future learning opportunities.', 'warning', false);
     });
   }
   function checkExpiry() {
@@ -142,7 +142,7 @@
       }
       const payload = {
         access_key: WEBINAR_FORM_ID,
-        subject: 'PMpathshala AI PM Webinar | 8 January 2027',
+        subject: 'PMpathshala AI PM Webinar | 10 January 2027',
         from_name: 'PMpathshala Webinar',
         name, email: String(values.get('email') || '').trim(),
         mobile,
