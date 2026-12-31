@@ -13,7 +13,7 @@ const SUBJECT = 'Registration confirmed | PMpathshala AI PM Webinar';
 const PLAINTEXT = [
   'Dear Participant,', '',
   'Thank you for registering for PMpathshala’s free AI Product Management webinar.',
-  'Friday, 8 January 2027 | 90 minutes | Free | Time to be announced.',
+  'Sunday, 10 January 2027 | 90 minutes | Free | Time to be announced.',
   'We’re excited to explore AI Product Management with you. The session timing and joining details will be shared by email shortly.',
   '', 'See you at the webinar!', 'Team PMpathshala', 'Learn • Build • Lead', '',
   'Questions? Write to support@pmpathshala.com.',
@@ -30,7 +30,7 @@ const HTML = `<!doctype html>
 <h1 style="margin:0;font-size:28px;line-height:1.25;color:#fff;">You're registered!</h1><p style="margin:9px 0 0;font-size:17px;color:#ece5ff;">AI Product Management · PMpathshala</p>
 </td></tr>
 <tr><td style="padding:26px 26px 12px;font-size:15px;line-height:1.65;"><p style="margin:0 0 14px;">Dear Participant,</p><p style="margin:0 0 18px;">Thank you for registering for our free AI Product Management webinar. We’re excited to explore what it takes to build a career in AI product management with you.</p>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5f2ff;border-radius:10px;"><tr><td style="padding:20px;"><p style="margin:0 0 4px;font-size:12px;color:#6d28d9;font-weight:bold;">YOUR WEBINAR DETAILS</p><p style="margin:4px 0;font-size:20px;color:#262344;font-weight:bold;">Friday, 8 January 2027</p><p style="margin:6px 0 0;color:#4b4665;">90-minute live session · Free registration</p><p style="margin:4px 0 0;color:#4b4665;">Time: To be announced</p></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5f2ff;border-radius:10px;"><tr><td style="padding:20px;"><p style="margin:0 0 4px;font-size:12px;color:#6d28d9;font-weight:bold;">YOUR WEBINAR DETAILS</p><p style="margin:4px 0;font-size:20px;color:#262344;font-weight:bold;">Sunday, 10 January 2027</p><p style="margin:6px 0 0;color:#4b4665;">90-minute live session · Free registration</p><p style="margin:4px 0 0;color:#4b4665;">Time: To be announced</p></td></tr></table>
 <p style="margin:20px 0 18px;">The session timing and joining details will be shared with you shortly via email. No payment is required.</p><p style="margin:0 0 20px;">See you at the webinar!<br><strong>Team PMpathshala</strong><br><span style="color:#6942ba;">Learn • Build • Lead</span></p></td></tr>
 <tr><td align="center" style="padding:0 26px 24px;"><a href="https://www.pmpathshala.com/webinar.html" style="display:inline-block;background:#6328c6;color:#fff;text-decoration:none;border-radius:8px;font-size:15px;font-weight:bold;padding:14px 23px;">View webinar details &rarr;</a></td></tr>
 <tr><td align="center" style="padding:18px 24px;background:#f9f8fc;font-size:12px;line-height:1.6;color:#625d77;border-top:1px solid #eae7f2;">Questions? <a href="mailto:support@pmpathshala.com" style="color:#6332c2;">support@pmpathshala.com</a><br>You are receiving this message in connection with a webinar registration at PMpathshala.<br><a href="https://www.pmpathshala.com/privacy.html" style="color:#6332c2;">Privacy policy</a></td></tr>
