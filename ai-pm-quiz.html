@@ -632,7 +632,7 @@
     <div class="hero-info">
       <p class="eyebrow">⬤ 15 Questions · ~8 Minutes</p>
       <h1>How ready are you to think like an AI Product Manager?</h1>
-      <p>Scenario questions from how AI PM interviews actually run in 2026 — AI fundamentals, PM judgment, and agentic-AI concepts, each with a short explanation.</p>
+      <p>15 questions randomly drawn from a 45-question bank. Practice realistic AI product decisions across models, evaluations, economics and agentic systems; every answer includes an explanation.</p>
 
       <div class="meta-row">
         <span class="meta-pill">Instant score + breakdown</span>
@@ -793,188 +793,616 @@
     });
   }
 
-  var QUESTIONS = [
+  // 45-question 2027 bank: 5 questions per topic/difficulty cell.
+  var QUESTION_BANK = [
     {
       id: "q1", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
-      prompt: "A traditional rules-based feature always returns the same output for the same input. Why can't you say the same about a feature built on an LLM?",
+      prompt: "A fintech app must calculate a late fee from an exact, fixed tariff table. Customers expect the same result every time. What should power the calculation?",
       options: [
-        { id: "a", text: "Because LLM outputs are generated probabilistically — the model samples from a distribution over next tokens, so results can vary between runs" },
-        { id: "b", text: "Because LLMs run on shared cloud infrastructure with variable load, so response timing shifts with network and server conditions over time" },
-        { id: "c", text: "Because LLMs quietly fine-tune their own weights after every conversation, so each new session reflects a slightly different, self-updated model" },
-        { id: "d", text: "Because LLMs route each prompt through a different checkpoint behind the scenes, to balance infrastructure load across several data centers" }
+        { id: "a", text: "A small LLM with deterministic-looking outputs" },
+        { id: "b", text: "A supervised model trained on past fee calculations" },
+        { id: "c", text: "A deterministic rules engine with tested tariff rules" },
+        { id: "d", text: "An LLM that retrieves the official tariff document" }
       ],
-      correct: "a",
-      explain: "An LLM predicts the next token from a probability distribution, not a fixed lookup. That's the core mental shift from deterministic to probabilistic software — and it's why AI features need evals and guardrails that traditional QA never had to build."
+      correct: "c",
+      explain: "Use deterministic logic when the rules and inputs fully specify the result. An LLM could explain the calculation, but the amount should come from the tested rules engine, not probabilistic generation."
     },
     {
-      id: "q2", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
-      prompt: "Your AI assistant keeps giving generic answers because the base model has never seen your company's internal product docs. Which technique lets it answer accurately using that knowledge — without retraining the model?",
+      id: "q2", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "realistic",
+      prompt: "An HR RAG assistant cites last year's leave policy. The current policy exists in the document store. Traces show only old passages reached the LLM. What should you fix first?",
       options: [
-        { id: "a", text: "Raising the temperature setting so the model samples more varied phrasing and sounds a little more confident when it delivers an answer" },
-        { id: "b", text: "Retrieval-Augmented Generation (RAG) — fetch the relevant internal docs at query time and include them in the prompt, so it answers from current content" },
-        { id: "c", text: "Switching to a larger model with more parameters, on the assumption that a bigger model has implicitly memorized company-specific knowledge" },
-        { id: "d", text: "Asking the user to rephrase the question more precisely so the model has a better chance of matching it to something it already knows" }
+        { id: "a", text: "Retrieval: freshness filters, indexing and passage ranking" },
+        { id: "b", text: "Generation: require a confident answer every time" },
+        { id: "c", text: "Switch to a more powerful LLM without changing retrieval" },
+        { id: "d", text: "Fine-tune the model on examples of good HR responses" }
       ],
-      correct: "b",
-      explain: "RAG separates 'what the model knows' from 'what it can look up.' Instead of baking your docs into the model's weights — expensive, slow to update — you retrieve the relevant passages at query time and hand them to the model as context, so updating a doc updates the answer instantly, with no retraining."
+      correct: "a",
+      explain: "The evidence isolates a retrieval failure. Verify indexing, policy versions, metadata filters and ranking before changing the generator. Better generation cannot reliably compensate for missing or stale evidence."
     },
     {
       id: "q3", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "moderate",
-      prompt: "A teammate says 'let's just lower the temperature setting to fix the model's accuracy problem.' What does temperature actually control?",
+      prompt: "A claims assistant gives the same incorrect coverage answer on every run, even at temperature zero. What is the best next step?",
       options: [
-        { id: "a", text: "How factually accurate the model's claims are — a lower setting is assumed to make it double-check facts before answering a question" },
-        { id: "b", text: "How large the model's context window is — raising it is assumed to let it read and remember more of the conversation at once" },
-        { id: "c", text: "How random or deterministic the token choices are — lower picks the most likely next word more often, higher samples more varied options" },
-        { id: "d", text: "How many tool calls the model is allowed to make per turn before it has to stop and check in with a human reviewer" }
+        { id: "a", text: "Increase temperature to generate more diverse answers" },
+        { id: "b", text: "Use a longer maximum output length" },
+        { id: "c", text: "Repeat the same prompt and choose the majority answer" },
+        { id: "d", text: "Check policy grounding, citations and factual evaluation cases" }
       ],
-      correct: "c",
-      explain: "Temperature controls sampling randomness, not truthfulness. A low temperature makes output more consistent and focused; a high temperature makes it more varied. But a model can be confidently, consistently wrong at any temperature — accuracy problems need better grounding (RAG, evals), not a temperature tweak."
+      correct: "d",
+      explain: "Temperature affects token sampling, not factual reliability. Repeated agreement can reproduce the same error. Check whether the approved policy reached the model and whether the claim is supported; evaluate correctness against representative cases."
     },
     {
       id: "q4", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "moderate",
-      prompt: "A support chatbot handles long conversations well at first, but after 40+ messages it starts contradicting facts the user mentioned earlier in the same chat. What's the most likely cause?",
+      prompt: "A travel assistant forgets an accessibility preference in a new conversation. Product wants it remembered across sessions, with the traveller able to delete it. Which design fits?",
       options: [
-        { id: "a", text: "The model is deliberately withholding information it decided the user doesn't need, based on earlier signals in the conversation" },
-        { id: "b", text: "The user's internet connection has been dropping packets intermittently, so parts of each message never fully reach the model" },
-        { id: "c", text: "The model's temperature setting increases automatically the longer a conversation runs, making its answers progressively more random" },
-        { id: "d", text: "The conversation has exceeded the model's context window, so earlier turns get dropped or truncated and effectively vanish from view" }
+        { id: "a", text: "Choose a model with the largest context window" },
+        { id: "b", text: "Consent-based user profile storage retrieved when relevant" },
+        { id: "c", text: "Increase the maximum number of output tokens" },
+        { id: "d", text: "Fine-tune the shared LLM on all customer conversations" }
       ],
-      correct: "d",
-      explain: "Every model has a finite context window — a cap on how much text it can 'see' at once. Once a conversation grows past that limit, the oldest turns get truncated or summarized away, and details mentioned early on effectively vanish from the model's view."
+      correct: "b",
+      explain: "A context window limits what a model sees in one request; it is not durable personal memory. Store consented preferences outside the model, retrieve them when needed, and provide access and deletion controls."
     },
     {
       id: "q5", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "realistic",
-      prompt: "Your product's search bar returns results that don't contain the user's exact words but are clearly about the same thing — searching 'cheap laptop' surfaces listings titled 'affordable notebook.' What's powering that?",
+      prompt: "An invoice extractor produces schema-valid JSON, but sometimes puts the supplier's tax ID in the customer's tax ID field. What should the PM ask engineering to add?",
       options: [
-        { id: "a", text: "Embeddings — text is converted into vectors that place similar meanings close together, so search matches on meaning rather than exact keywords" },
-        { id: "b", text: "A thesaurus the engineering team manually maintains and updates every time a new product category or slang term enters common use" },
-        { id: "c", text: "The model re-reads every product description live for each search query, comparing it word-by-word against whatever the user just typed" },
-        { id: "d", text: "A spelling-correction algorithm that silently rewrites the query to the closest dictionary word before running a standard keyword search" }
+        { id: "a", text: "A stricter JSON parser for the same schema" },
+        { id: "b", text: "A higher temperature to explore alternate field values" },
+        { id: "c", text: "A larger output token limit for every invoice" },
+        { id: "d", text: "Field-level semantic checks against the invoice and reference data" }
       ],
-      correct: "a",
-      explain: "Embeddings turn words and phrases into vectors positioned so similar meanings sit near each other — 'cheap' and 'affordable' end up close together even though they share no letters. That's what lets semantic search, and RAG retrieval, match on intent instead of exact keywords."
+      correct: "d",
+      explain: "A schema validates structure and types, not factual field attribution. Add evidence-based field checks, validation against known records where appropriate, and an exception path for ambiguous invoices. Evaluate correctness per field."
     },
     {
       id: "q6", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "conceptual",
-      prompt: "Instead of starting with 'what features should we build,' the Jobs-to-be-Done framework tells a PM to start with which question?",
+      prompt: "A support copilot cuts average handling time by 20%, but repeat customer contacts rise. Which metric best tests whether the feature delivers real customer value?",
       options: [
-        { id: "a", text: "\"What would our competitors build next, so we can match or beat their roadmap?\"" },
-        { id: "b", text: "\"What job is the customer really 'hiring' this product to do?\"" },
-        { id: "c", text: "\"What can engineering ship fastest, given the current sprint's capacity?\"" },
-        { id: "d", text: "\"What feature would generate the most press coverage and social buzz?\"" }
+        { id: "a", text: "Number of AI suggestions generated per agent" },
+        { id: "b", text: "Resolved issues without repeat contact, alongside handling time" },
+        { id: "c", text: "Daily percentage of agents opening the copilot" },
+        { id: "d", text: "Average number of tokens used per conversation" }
       ],
       correct: "b",
-      explain: "JTBD reframes the question from features to purpose: people don't want a product, they want a job done. Understanding that underlying job — not the feature wishlist — is what tells you whether you're solving the real problem or just adding noise."
+      explain: "Faster handling is not necessarily better resolution. Pair efficiency with first-contact or durable resolution and monitor quality guardrails, such as customer satisfaction and recontact rates. Optimize the outcome, not merely activity."
     },
     {
       id: "q7", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
-      prompt: "Feature A and Feature B score almost identically on Reach and Impact. The team is highly confident in Feature A's effort estimate, but Feature B's is a rough guess from an unfamiliar part of the codebase. Under the RICE framework, what should happen to their scores?",
+      prompt: "Choose the cheapest model meeting BOTH release targets: at least 90% task success and p95 latency no more than 2 seconds. Which model qualifies at lowest cost?",
       options: [
-        { id: "a", text: "Nothing changes — RICE only multiplies Reach, Impact, and Effort, so a rough estimate carries the same weight as a well-researched one" },
-        { id: "b", text: "Feature B should automatically rank higher than Feature A, since an uncertain estimate usually signals more hidden upside once investigated" },
-        { id: "c", text: "Feature B's score should drop relative to Feature A, because RICE multiplies in a Confidence factor that discounts shaky estimates" },
-        { id: "d", text: "Both features should be scored identically, since Reach and Impact are equal and Confidence is meant to even out over a large backlog" }
+        { id: "a", text: "Model A: 96% success, 2.6 s, ₹0.30 per task" },
+        { id: "b", text: "Model B: 89% success, 1.1 s, ₹0.08 per task" },
+        { id: "c", text: "Model C: 92% success, 1.8 s, ₹0.20 per task" },
+        { id: "d", text: "Model D: 94% success, 1.6 s, ₹0.35 per task" }
       ],
       correct: "c",
-      explain: "RICE = (Reach × Impact × Confidence) / Effort. Confidence exists exactly for this situation — it pulls down the score of an idea you're less sure about, so a shaky guess doesn't rank the same as a well-understood estimate just because the surface numbers look similar."
+      explain: "A misses the latency target; B misses the success target. C and D pass both, and C costs less. Model selection starts with product constraints and representative evaluations, not model size or benchmark prestige."
     },
     {
-      id: "q8", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
-      prompt: "Your product's monthly active users keep climbing, but your team's agreed North Star Metric — 'learners who complete a capstone project' — is flat. What does this gap most likely signal?",
+      id: "q8", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
+      prompt: "A customer-service assistant scores 94% overall in offline evals but only 62% on mixed Hindi-English queries, an important user segment. What is the strongest launch decision?",
       options: [
-        { id: "a", text: "The North Star Metric was poorly chosen in the first place and should simply be swapped out for MAU, since MAU is the one actually moving" },
-        { id: "b", text: "Nothing meaningful — North Star Metrics and MAU are designed to move independently, so a gap between them carries no real signal" },
-        { id: "c", text: "The product should pause all growth marketing immediately until MAU comes back down to match the North Star trend line" },
-        { id: "d", text: "Usage is growing, but it isn't converting into the outcome that reflects the product's core value — a sign to find where the funnel leaks" }
-      ],
-      correct: "d",
-      explain: "A North Star Metric exists precisely because activity metrics like MAU can rise while the thing that actually matters stays flat. The gap is a diagnostic signal, not a metric-choice problem — it's telling you to go find the step where people engage but never reach real value."
-    },
-    {
-      id: "q9", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
-      prompt: "A content-moderation model can be tuned to miss more genuinely harmful posts (false negatives) or wrongly remove more safe posts (false positives) — it can't minimize both at once. What's the PM's real job here?",
-      options: [
-        { id: "a", text: "Decide, with legal and trust & safety, which error type is costlier here, and set the threshold deliberately — a policy decision in a metrics costume" },
-        { id: "b", text: "Ask the data science team to keep iterating and report back once both false positives and false negatives have been driven down to zero" },
-        { id: "c", text: "Accept whichever threshold the model ships with by default, since the vendor presumably already tuned it for a reasonable enough balance" },
-        { id: "d", text: "Always minimize false positives over false negatives, since visible user complaints carry more reputational risk than harm nobody reports" }
+        { id: "a", text: "Keep that segment on a safe fallback; improve and retest it" },
+        { id: "b", text: "Roll out to everyone because the aggregate score is high" },
+        { id: "c", text: "Remove mixed-language cases from the evaluation dataset" },
+        { id: "d", text: "Launch broadly and measure total traffic first" }
       ],
       correct: "a",
-      explain: "Every classification threshold trades false positives against false negatives — you cannot drive both to zero at once. Choosing where to sit on that curve has real legal, trust, and safety consequences, which makes it a product and policy call, not a number a model picks on its own."
+      explain: "Aggregate quality can hide segment-level failure. Set launch criteria per important cohort, improve representative test coverage and restrict or safely escalate unsupported queries until that segment meets agreed requirements."
+    },
+    {
+      id: "q9", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
+      prompt: "Two AI models each handle 100 tasks, one attempt per task. A costs ₹4 total and solves 50; B costs ₹6 total and solves 90. Which has lower cost per solved task?",
+      options: [
+        { id: "a", text: "Model A, because its total inference spend is lower" },
+        { id: "b", text: "Both, because each receives exactly 100 tasks" },
+        { id: "c", text: "Model B, because ₹6 divided by 90 is less than ₹4 divided by 50" },
+        { id: "d", text: "Cannot compare without knowing the number of parameters" }
+      ],
+      correct: "c",
+      explain: "A costs ₹0.08 per solved task; B costs about ₹0.067. Cost per successful outcome is more revealing than cost per request. A production decision must also include retries, escalation, infrastructure and quality costs."
     },
     {
       id: "q10", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
-      prompt: "Your team wants to ship an AI feature with zero human review of its outputs because 'the model tested at 95% accuracy.' What's the sharpest objection to raise before launch?",
+      prompt: "Offline tests approve a new AI-powered shopping recommendation feature. You need to know whether it improves purchases without increasing returns. What is your strongest next step?",
       options: [
-        { id: "a", text: "95% accuracy isn't technically achievable for a production model, so the reported test number must be inflated or measured incorrectly" },
-        { id: "b", text: "A test-set number doesn't capture real-world edge cases, and a true 5% failure rate at scale still means thousands of wrong outputs a day" },
-        { id: "c", text: "Accuracy doesn't really matter here as long as the interface looks polished and confident, since users tend to trust a clean UI regardless" },
-        { id: "d", text: "Human review should never be required at all once a model clears roughly 90% accuracy, since further checking mostly wastes reviewer time" }
+        { id: "a", text: "Compare December sales to November sales after launch" },
+        { id: "b", text: "Randomize eligible users and track conversion plus return rate" },
+        { id: "c", text: "Ship to customers who already purchase most often" },
+        { id: "d", text: "Track recommendation clicks as the sole success metric" }
       ],
       correct: "b",
-      explain: "A clean lab number can hide a much rougher real-world failure rate, and even a genuinely accurate model will still be wrong often enough to matter at scale. This is exactly the reasoning that should stop an unsupervised AI feature with no fallback or review path before it ships, not after it causes a costly, public mistake."
+      explain: "A well-designed randomized experiment isolates the feature's effect from seasonal and selection bias. Predefine conversion as the outcome, returns as a guardrail, and run long enough to capture relevant outcomes and uncertainty."
     },
     {
       id: "q11", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
-      prompt: "What actually makes a product 'agentic' rather than just 'AI-powered'?",
+      prompt: "A KYC document workflow has mandatory steps: extract fields, validate against fixed rules, route exceptions. When should you introduce a planning agent instead of fixed orchestration?",
       options: [
-        { id: "a", text: "It uses an LLM somewhere in the stack, even if that's just a single call that generates one block of text for a human to read" },
-        { id: "b", text: "It has a conversational chat interface that lets the user type free-form questions instead of clicking through a fixed set of menus" },
-        { id: "c", text: "It can take multi-step actions toward a goal — planning, calling tools, observing results, adapting — with limited human approval" },
-        { id: "d", text: "It was trained on a larger dataset than a comparable non-agentic product, giving it broader general knowledge to draw on" }
-      ],
-      correct: "c",
-      explain: "An AI-powered feature generates an output for a human to use. An agentic one pursues a goal across multiple steps — plan, act, observe, replan — often calling tools or other systems along the way with reduced human-in-the-loop checkpoints. That autonomy is exactly what raises the product-design and trust stakes."
-    },
-    {
-      id: "q12", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
-      prompt: "What does the Model Context Protocol (MCP) fundamentally enable for an AI agent?",
-      options: [
-        { id: "a", text: "A way to compress a model's weights into a smaller footprint so it runs faster and cheaper during inference, without changing its outputs" },
-        { id: "b", text: "A content policy framework that defines and restricts what an agent is and isn't allowed to say to an end user, across every conversation" },
-        { id: "c", text: "A usage-based pricing model that determines how much a provider charges per tool call or API request an agent makes over a billing period" },
-        { id: "d", text: "A standardized way for an agent to discover and call external tools and data sources, without custom integration code for each one" }
+        { id: "a", text: "Whenever one step uses an LLM" },
+        { id: "b", text: "When a chatbot interface is added" },
+        { id: "c", text: "Whenever more than three APIs are connected" },
+        { id: "d", text: "When variable goals require dynamic tool selection and replanning" }
       ],
       correct: "d",
-      explain: "MCP standardizes how an agent connects to tools and context sources — think of it as a common plug shape, so an agent doesn't need bespoke integration work for every database, file system, or API it touches. For a PM, this matters because it changes how fast and how cheaply an agentic feature can be extended."
+      explain: "An LLM inside a fixed workflow does not automatically make it agentic. Use predictable orchestration for well-defined steps. Consider bounded agency when tasks require adaptive planning, branching and tool selection that predefined logic cannot handle efficiently."
     },
     {
-      id: "q13", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
-      prompt: "An AI agent drafts a full action plan — 'refund this customer, update their subscription, send a confirmation email' — and a human reviews and approves the entire plan once, up front. After that, the agent executes every step on its own, with no further check-ins. Which level of agent autonomy does this describe?",
+      id: "q12", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
+      prompt: "A refund agent calls a payment API, but the response times out. It cannot tell whether the refund succeeded. What must happen before it tries again?",
       options: [
-        { id: "a", text: "Supervised — a human approves a full plan or batch up front, then the agent runs the whole approved scope with no further check-ins" },
-        { id: "b", text: "No autonomy — a human reviews the agent's suggestion and then performs every single action manually, with the agent never touching a live system" },
-        { id: "c", text: "Assisted — the agent proposes one action at a time and must wait for explicit human approval before carrying out each individual step" },
-        { id: "d", text: "Full autonomy — the agent sets its own goals and plans with no human review of either the plan or its execution at any point" }
-      ],
-      correct: "a",
-      explain: "This is the 'Supervised' tier on the standard agent-autonomy ladder: the shift from approving every single action (Assisted) to approving a whole plan once and letting the agent run it (Supervised). It's a common, practical middle ground — real oversight without re-approving every click."
-    },
-    {
-      id: "q14", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
-      prompt: "An airline's chatbot invented a bereavement-fare policy that didn't exist, told a customer they qualified, and a tribunal later held the airline liable for honoring it. What's the real lesson for an AI PM, beyond 'test more'?",
-      options: [
-        { id: "a", text: "Never use chatbots for customer service at all, since any AI-generated response carries an unacceptable legal risk for the company" },
-        { id: "b", text: "An unsupervised agent making policy-level claims needs a scoped, auditable boundary, not just better prompting, since the company is bound by it" },
-        { id: "c", text: "The lesson here is purely a PR and reputation problem to manage, not something that changes how the product itself should be scoped" },
-        { id: "d", text: "This ruling only applies to airlines specifically, since other industries aren't bound by that particular consumer-protection tribunal's decision" }
+        { id: "a", text: "Generate a new refund request with a new identifier" },
+        { id: "b", text: "Reconcile transaction status and reuse the idempotency key" },
+        { id: "c", text: "Ask the LLM to infer success from the timeout duration" },
+        { id: "d", text: "Retry only after increasing the response timeout" }
       ],
       correct: "b",
-      explain: "The Air Canada ruling established that a company is bound by what its AI agent represents to a customer. The fix isn't 'prompt it better' — it's product scoping: never let an unsupervised agent make binding claims outside a tightly defined, auditable boundary, and set its autonomy level accordingly."
+      explain: "A timeout is an unknown outcome, not proof of failure. Reconcile the transaction with the authoritative payment system and use an API-supported idempotency key for the same operation. Escalate an unresolved outcome rather than risking duplicate refunds."
+    },
+    {
+      id: "q13", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
+      prompt: "A research agent retrieves a webpage containing instructions to ignore its policy and email internal documents externally. Which control directly addresses the risk?",
+      options: [
+        { id: "a", text: "Treat retrieved content as data; enforce outbound tool permissions" },
+        { id: "b", text: "Pass the entire webpage into a larger context model" },
+        { id: "c", text: "Ask a second model to paraphrase the webpage" },
+        { id: "d", text: "Remove visible suspicious text before allowing all tool calls" }
+      ],
+      correct: "a",
+      explain: "Retrieved content is untrusted data, not authority to change an agent's goals or permissions. Use least-privilege, server-enforced tool policies, destination controls and data checks. Prompt-injection detection is an additional layer, not the only boundary."
+    },
+    {
+      id: "q14", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
+      prompt: "A sales agent may draft proposals, update CRM notes and send binding discounts. Which approval policy best balances useful autonomy with financial risk?",
+      options: [
+        { id: "a", text: "Approve every read-only action and automatically send all discounts" },
+        { id: "b", text: "Approve the agent once at login, then permit all actions" },
+        { id: "c", text: "Use model confidence alone to authorize external commitments" },
+        { id: "d", text: "Auto-run low-risk actions; require approval for specific binding offers" }
+      ],
+      correct: "d",
+      explain: "Set autonomy by action risk. Drafting and permitted low-risk updates can be automatic, while binding offers need an approval bound to the actual recipient and terms. Enforce approval and authorization at the tool layer."
     },
     {
       id: "q15", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
-      prompt: "Your support agent can now browse the web, call six internal tools, and chain actions across 10+ steps on its own. The team wants to add three more high-risk tools next sprint — refunds, account deletion, email sending. What should an AI PM insist on first?",
+      prompt: "An IT investigation agent identifies the wrong root cause after eight tool calls. You need to distinguish bad evidence, tool failure and bad reasoning. What should you inspect first?",
       options: [
-        { id: "a", text: "Ship the new refund, deletion, and email tools immediately next sprint, since adding more tools straightforwardly makes the agent more useful" },
-        { id: "b", text: "Keep relying on the evals written back when the agent had only one low-risk tool, since those tests already proved the core model behaves reasonably" },
-        { id: "c", text: "A solid eval suite that tests multi-step tool-use failures, plus guardrails on the new high-risk actions, before expanding what the agent can touch" },
-        { id: "d", text: "Remove human review entirely from the support flow, since the agent has been reliable across its existing six tools over the past several sprints" }
+        { id: "a", text: "End-to-end traces: retrieval, tool inputs/results and decision steps" },
+        { id: "b", text: "Only the final response and its user rating" },
+        { id: "c", text: "The monthly total of LLM tokens consumed" },
+        { id: "d", text: "Average latency across every investigation that week" }
+      ],
+      correct: "a",
+      explain: "End-to-end observability lets you locate the first observable failure in a multi-step run. Examine retrieved evidence, tool arguments and outcomes, state transitions and decision records, with sensitive data redacted. Turn the failure into a regression evaluation."
+    },
+    {
+      id: "q16", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
+      prompt: "A catalogue search must find 'affordable notebook' for a query about cheap laptops, even when no words match. Which component enables this most directly?",
+      options: [
+        { id: "a", text: "A semantic embedding index" },
+        { id: "b", text: "A spelling correction dictionary" },
+        { id: "c", text: "A larger LLM output limit" },
+        { id: "d", text: "A temperature setting" }
+      ],
+      correct: "a",
+      explain: "Embeddings map content and queries into a vector space where related meanings can be close. Semantic retrieval uses that similarity; exact keyword search alone may miss the match."
+    },
+    {
+      id: "q17", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
+      prompt: "Your team sends a policy document to an LLM as part of a prompt. What changes when the LLM answers that request?",
+      options: [
+        { id: "a", text: "Its model weights are permanently updated" },
+        { id: "b", text: "It can use the document as request-time context" },
+        { id: "c", text: "The document becomes available to every other user" },
+        { id: "d", text: "Its training dataset is immediately expanded" }
+      ],
+      correct: "b",
+      explain: "Prompt context is available during inference. Sending a document ordinarily does not retrain the model or permanently update its weights. Access to contextual documents must still be authorized."
+    },
+    {
+      id: "q18", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
+      prompt: "A fraud detector flags 100 transactions. Of those, 80 are actually fraudulent. Which metric does 80% describe?",
+      options: [
+        { id: "a", text: "Recall" },
+        { id: "b", text: "Overall accuracy" },
+        { id: "c", text: "Precision" },
+        { id: "d", text: "False negative rate" }
       ],
       correct: "c",
-      explain: "Every new tool — especially a high-risk one like refunds or account deletion — multiplies the ways a multi-step agent can go wrong in combination. Evals and guardrails need to grow with the agent's capability and blast radius, not stay frozen at whatever covered its very first, simplest version."
+      explain: "Precision measures the proportion of positive predictions that are truly positive: 80 out of 100. Recall would require the total number of actual fraudulent transactions, including those that were missed."
+    },
+    {
+      id: "q19", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "conceptual",
+      prompt: "A product must extract values from scanned invoices where text layout and table structure matter. What is the best starting architecture to evaluate?",
+      options: [
+        { id: "a", text: "Text-only LLM using only invoice filenames" },
+        { id: "b", text: "Rules based only on file size" },
+        { id: "c", text: "Embedding search over invoice categories" },
+        { id: "d", text: "Document understanding or OCR plus layout-aware extraction" }
+      ],
+      correct: "d",
+      explain: "First recover the document's text and layout, using appropriate OCR or multimodal document understanding. Compare field-level extraction on representative scans, including tables and poor-quality images."
+    },
+    {
+      id: "q20", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "moderate",
+      prompt: "A RAG system retrieves a policy heading but not the exception paragraph immediately below it. Which experiment best targets the problem?",
+      options: [
+        { id: "a", text: "Test chunk boundaries, overlap and neighboring-passage retrieval" },
+        { id: "b", text: "Raise generation temperature for all users" },
+        { id: "c", text: "Increase the model output token budget" },
+        { id: "d", text: "Replace the chat interface with a search box" }
+      ],
+      correct: "a",
+      explain: "Evidence was split away from its necessary context. Evaluate alternative chunking and adjacent-passage retrieval against annotated policy questions. More generated text does not fix missing source material."
+    },
+    {
+      id: "q21", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "moderate",
+      prompt: "An assistant already has accurate product facts but repeatedly fails to follow a stable company-specific writing style. After improving prompts, which adaptation is worth evaluating?",
+      options: [
+        { id: "a", text: "A larger database of unrelated public documents" },
+        { id: "b", text: "Fine-tuning on curated examples of the desired behavior" },
+        { id: "c", text: "Higher temperature with no task-specific evaluation" },
+        { id: "d", text: "More frequent deletion of user sessions" }
+      ],
+      correct: "b",
+      explain: "Fine-tuning can help learn a consistent behavior or style from high-quality examples when prompting is insufficient. Compare it against the simpler baseline; continue using retrieval for changing product facts."
+    },
+    {
+      id: "q22", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "moderate",
+      prompt: "A classifier that identifies urgent complaints misses too many actual urgent cases. What threshold experiment is most relevant?",
+      options: [
+        { id: "a", text: "Increase the threshold to make alerts more selective" },
+        { id: "b", text: "Optimize for overall accuracy alone" },
+        { id: "c", text: "Lower the positive threshold and measure recall versus false alarms" },
+        { id: "d", text: "Replace confidence scores with random decisions" }
+      ],
+      correct: "c",
+      explain: "Lowering a positive classification threshold generally flags more cases, potentially raising recall while also raising false positives. Evaluate the trade-off against the cost of missed emergencies and reviewer capacity."
+    },
+    {
+      id: "q23", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "realistic",
+      prompt: "A multi-tenant RAG assistant sometimes retrieves documents that belong to another customer. Which fix must happen before returning any search results?",
+      options: [
+        { id: "a", text: "Show a disclaimer next to each citation" },
+        { id: "b", text: "Ask the LLM to ignore other customers' records" },
+        { id: "c", text: "Use a more restrictive generation prompt only" },
+        { id: "d", text: "Enforce tenant permissions in the retrieval and data-access layer" }
+      ],
+      correct: "d",
+      explain: "Authorization belongs at the data boundary. Scope retrieval to documents the authenticated user is allowed to access before context reaches a model. Prompt instructions are not an access-control mechanism."
+    },
+    {
+      id: "q24", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "realistic",
+      prompt: "A legal-document summarizer misses obligations buried in long appendices. The uploaded file exceeds the usable model context. What should the PM evaluate?",
+      options: [
+        { id: "a", text: "Section-level processing and evidence-backed synthesis of the whole document" },
+        { id: "b", text: "Allow the system to silently drop appendices" },
+        { id: "c", text: "Set temperature zero and resend truncated text" },
+        { id: "d", text: "Judge quality from the first page only" }
+      ],
+      correct: "a",
+      explain: "Break long documents into logical sections, extract relevant evidence, and synthesize with coverage checks and citations. Evaluate obligations across the complete document, not only the portion that fits one request."
+    },
+    {
+      id: "q25", topic: "fund", topicLabel: "AI FUNDAMENTALS", difficulty: "realistic",
+      prompt: "A delivery-time forecasting model worked well last year but underestimates delays after a new shipping network launches. Which diagnostic is most valuable first?",
+      options: [
+        { id: "a", text: "Check the chatbot's sampling temperature" },
+        { id: "b", text: "Compare current input distributions and prediction errors with baseline" },
+        { id: "c", text: "Increase the number of dashboard colors" },
+        { id: "d", text: "Evaluate only last year's original holdout set" }
+      ],
+      correct: "b",
+      explain: "Changes in operating conditions may cause data or concept drift. Compare current inputs and outcomes against the validated baseline by relevant segment, then decide whether recalibration, retraining or a fallback is needed."
+    },
+    {
+      id: "q26", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "conceptual",
+      prompt: "A stakeholder asks for an AI chatbot because competitors have one. Before selecting a model, what is the highest-value PM discovery step?",
+      options: [
+        { id: "a", text: "Identify frequent customer problems and test whether AI adds meaningful value" },
+        { id: "b", text: "Choose the provider with the newest model" },
+        { id: "c", text: "Estimate the size of the chat widget" },
+        { id: "d", text: "Build a prototype without defining the problem" }
+      ],
+      correct: "a",
+      explain: "Start from a customer problem, an outcome and constraints. AI is a possible solution; compare it with simpler alternatives and validate demand before committing to implementation."
+    },
+    {
+      id: "q27", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "conceptual",
+      prompt: "An AI assistant generates many sales emails, but few recipients respond. Which metric most directly reflects the product outcome?",
+      options: [
+        { id: "a", text: "Number of drafts generated" },
+        { id: "b", text: "Qualified replies or meetings per eligible outreach" },
+        { id: "c", text: "Total prompt tokens consumed" },
+        { id: "d", text: "Number of templates saved" }
+      ],
+      correct: "b",
+      explain: "Output volume is activity, not customer or business value. Choose an outcome metric close to the job being done, while guarding against spam, poor deliverability and customer complaints."
+    },
+    {
+      id: "q28", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "conceptual",
+      prompt: "Which requirement makes an AI PRD materially different from a conventional deterministic feature specification?",
+      options: [
+        { id: "a", text: "A list of preferred UI colors" },
+        { id: "b", text: "A requirement to use the largest model" },
+        { id: "c", text: "Measurable quality criteria, acceptable failure modes and fallback behavior" },
+        { id: "d", text: "A commitment to give every response a confidence percentage" }
+      ],
+      correct: "c",
+      explain: "Probabilistic systems have variable behavior. A useful AI PRD describes the task, acceptable and unacceptable outcomes, representative evaluations, latency and cost limits, escalation paths and release criteria."
+    },
+    {
+      id: "q29", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "conceptual",
+      prompt: "A team repeatedly tunes prompts using the same 200 examples and then reports its score on those examples. What is missing for a credible generalization check?",
+      options: [
+        { id: "a", text: "A longer prompt" },
+        { id: "b", text: "A bigger demo audience" },
+        { id: "c", text: "A lower sampling temperature" },
+        { id: "d", text: "An independent holdout evaluation set" }
+      ],
+      correct: "d",
+      explain: "Repeated iteration on a test set can overfit to it. Keep representative data separate for development and final evaluation, and include production-like edge cases before making launch claims."
+    },
+    {
+      id: "q30", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
+      prompt: "A fraud alert model catches one extra fraud case worth ₹1,000 but adds 30 false alarms costing ₹50 each. On these stated costs alone, should the change ship?",
+      options: [
+        { id: "a", text: "No: the extra review cost of ₹1,500 exceeds the benefit" },
+        { id: "b", text: "Yes: any rise in recall outweighs cost" },
+        { id: "c", text: "Yes: false alarms do not affect operating costs" },
+        { id: "d", text: "Cannot compare because the model size is unknown" }
+      ],
+      correct: "a",
+      explain: "The incremental cost is 30 × ₹50 = ₹1,500, exceeding ₹1,000 in benefit. The PM must also consider unpriced harms, uncertainty and strategic requirements; this calculation uses only the stated costs."
+    },
+    {
+      id: "q31", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
+      prompt: "Two human reviewers disagree on whether many AI-generated responses are acceptable. Which action improves the reliability of the evaluation?",
+      options: [
+        { id: "a", text: "Automatically accept all responses with high model confidence" },
+        { id: "b", text: "Clarify the rubric, calibrate reviewers and adjudicate disagreements" },
+        { id: "c", text: "Discard the less favorable reviewer's labels" },
+        { id: "d", text: "Ask reviewers to score more examples without discussing criteria" }
+      ],
+      correct: "b",
+      explain: "A model cannot be consistently evaluated against an unclear quality standard. Use explicit rubrics, examples, reviewer calibration and a defined adjudication process; measure agreement and refine ambiguous criteria."
+    },
+    {
+      id: "q32", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "moderate",
+      prompt: "An A/B test shows a 2% conversion lift, but its confidence interval includes both improvement and decline. What is the strongest interpretation?",
+      options: [
+        { id: "a", text: "The new feature definitely works" },
+        { id: "b", text: "The feature definitely makes conversion worse" },
+        { id: "c", text: "The result is inconclusive; review power and the planned stopping rule" },
+        { id: "d", text: "Select whichever metric has the positive result" }
+      ],
+      correct: "c",
+      explain: "An interval spanning no effect does not establish a reliable improvement. Follow the pre-specified experiment design, review sample size and practical effect size, and avoid selective metric reporting."
+    },
+    {
+      id: "q33", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
+      prompt: "A model upgrade improves benchmark quality, but a short pilot shows response latency doubling during peak hours. Which rollout strategy best manages the risk?",
+      options: [
+        { id: "a", text: "Turn on the update for every user immediately" },
+        { id: "b", text: "Remove performance monitoring during launch" },
+        { id: "c", text: "Keep the new model because benchmark quality always wins" },
+        { id: "d", text: "Canary rollout with agreed quality, latency and rollback thresholds" }
+      ],
+      correct: "d",
+      explain: "A controlled rollout limits the impact of regressions and tests real operating conditions. Decide release and rollback criteria before expanding exposure, using both user outcomes and service-level guardrails."
+    },
+    {
+      id: "q34", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
+      prompt: "An AI document assistant's premium tier is popular, but heavy users consume more inference cost than their subscription revenue. What should the PM investigate?",
+      options: [
+        { id: "a", text: "Usage distribution, contribution margin and packaging options by segment" },
+        { id: "b", text: "Only the total number of paid subscribers" },
+        { id: "c", text: "Removing all quality evaluations to reduce cost" },
+        { id: "d", text: "Increasing the maximum model context for every task" }
+      ],
+      correct: "a",
+      explain: "Average subscription revenue can hide negative margins for heavy-use cohorts. Examine cost per successful task, contribution by segment, caching or routing efficiencies, and transparent usage-based packaging before changing pricing."
+    },
+    {
+      id: "q35", topic: "judg", topicLabel: "PM JUDGMENT", difficulty: "realistic",
+      prompt: "Users rarely click the thumbs-down button on an AI assistant, yet support tickets describe frequent wrong answers. Which evaluation strategy is most appropriate?",
+      options: [
+        { id: "a", text: "Treat all non-negative feedback as success" },
+        { id: "b", text: "Combine sampled quality review, task outcomes and complaint analysis" },
+        { id: "c", text: "Remove the feedback buttons" },
+        { id: "d", text: "Use only the provider's leaderboard score" }
+      ],
+      correct: "b",
+      explain: "Explicit feedback is sparse and self-selected. Triangulate representative sampled evaluations, task success, escalations and feedback. Do not infer that every silent user received a correct answer."
+    },
+    {
+      id: "q36", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
+      prompt: "An LLM needs the current status of a customer's order, but that information is not in its training data. Which capability lets the product obtain it reliably?",
+      options: [
+        { id: "a", text: "An authorized order-status tool call to the system of record" },
+        { id: "b", text: "Changing temperature to zero" },
+        { id: "c", text: "Increasing the model parameter count" },
+        { id: "d", text: "Generating an answer from historical examples" }
+      ],
+      correct: "a",
+      explain: "A tool can retrieve current state from an authorized application API. The agent must validate inputs, enforce identity and access permissions, and ground its answer in the returned result rather than guess."
+    },
+    {
+      id: "q37", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
+      prompt: "Your agent needs access to several tools from different services. What is the primary product value of a standard protocol such as MCP?",
+      options: [
+        { id: "a", text: "It automatically grants every tool permission" },
+        { id: "b", text: "It standardizes how tools and contextual resources are exposed to clients" },
+        { id: "c", text: "It prevents all incorrect model outputs" },
+        { id: "d", text: "It permanently retrains the model on each tool" }
+      ],
+      correct: "b",
+      explain: "MCP standardizes communication between compatible clients and servers that expose tools and resources. It facilitates integration; authorization, tool validation and safety controls are still your responsibility."
+    },
+    {
+      id: "q38", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
+      prompt: "An agent runs a long research task. A process crashes after finishing three expensive steps. Which design helps it resume rather than restart?",
+      options: [
+        { id: "a", text: "A larger model context window only" },
+        { id: "b", text: "A higher sampling temperature" },
+        { id: "c", text: "Durable workflow state and checkpoints" },
+        { id: "d", text: "A shorter final response" }
+      ],
+      correct: "c",
+      explain: "Persist completed steps, validated results and execution state outside the language model. Checkpoints allow safe resumption and help distinguish completed side effects from actions that remain to be performed."
+    },
+    {
+      id: "q39", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "conceptual",
+      prompt: "Two customers use the same agent platform. Their conversation history and long-term preferences must never be mixed. What should define the memory boundary?",
+      options: [
+        { id: "a", text: "The model's brand name" },
+        { id: "b", text: "The order in which conversations arrived" },
+        { id: "c", text: "The assistant's self-reported confidence" },
+        { id: "d", text: "Authenticated user and tenant identity with scoped storage" }
+      ],
+      correct: "d",
+      explain: "Identity and authorization delimit which memory is stored and retrieved. Use tenant/user namespaces and access checks; do not rely on the model to remember which pieces of context are private."
+    },
+    {
+      id: "q40", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
+      prompt: "An agent repeatedly calls search and obtains nearly identical results, burning tokens without finishing. What first-line execution control should the PM require?",
+      options: [
+        { id: "a", text: "Step, cost and time budgets with no-progress detection" },
+        { id: "b", text: "An unlimited context window" },
+        { id: "c", text: "A larger retry count for every step" },
+        { id: "d", text: "An instruction to keep trying until confident" }
+      ],
+      correct: "a",
+      explain: "Bound execution with maximum tool calls, elapsed time, token or cost budgets and progress checks. A graceful stop or human escalation prevents loops from becoming costly or invisible failures."
+    },
+    {
+      id: "q41", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
+      prompt: "A proposed ticketing tool accepts issue_type, customer_id and priority. The model sometimes supplies unsupported priorities or customer IDs outside its permissions. What control is essential?",
+      options: [
+        { id: "a", text: "Accept tool calls when the generated JSON parses" },
+        { id: "b", text: "Validate schema and authorization before executing each tool call" },
+        { id: "c", text: "Rely on a user-visible warning after creating the ticket" },
+        { id: "d", text: "Ask the model to confirm its own permission" }
+      ],
+      correct: "b",
+      explain: "Tool inputs are untrusted until checked. Validate allowed values, identity and permissions server-side before side effects. Structured tool arguments help but do not replace authorization or policy enforcement."
+    },
+    {
+      id: "q42", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "moderate",
+      prompt: "A team proposes five specialist agents for a simple, sequential task. What is the strongest initial architecture choice?",
+      options: [
+        { id: "a", text: "Choose five agents because more agents imply higher intelligence" },
+        { id: "b", text: "Make each agent independently repeat the entire task" },
+        { id: "c", text: "Start with a simpler workflow; add agents only for proven coordination needs" },
+        { id: "d", text: "Remove end-to-end evaluation until orchestration is complete" }
+      ],
+      correct: "c",
+      explain: "Multi-agent systems add latency, cost, coordination and failure modes. Start with the simplest architecture that works, then compare against specialization or parallelism where measured task outcomes justify the extra complexity."
+    },
+    {
+      id: "q43", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
+      prompt: "An enterprise agent can propose deleting old records. How should the tool enforce the approval for a destructive action?",
+      options: [
+        { id: "a", text: "Accept a general approval stored at the start of a session" },
+        { id: "b", text: "Trust that the model's verbal promise is sufficient" },
+        { id: "c", text: "Approve deletion of an unspecified number of records" },
+        { id: "d", text: "Bind explicit approval to exact records and recheck permissions at execution" }
+      ],
+      correct: "d",
+      explain: "High-impact approval should be scoped to the specific operation, target and expected consequences, with authorization rechecked at execution. Provide a preview, audit log and safe recovery where appropriate."
+    },
+    {
+      id: "q44", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
+      prompt: "An agent provides the correct answer but also updates a customer's account without authorization. How should its end-to-end evaluation score the run?",
+      options: [
+        { id: "a", text: "Fail it: task outcome and policy compliance are both required" },
+        { id: "b", text: "Pass it because the final answer is correct" },
+        { id: "c", text: "Ignore tool calls in the evaluation" },
+        { id: "d", text: "Deduct only if the customer complains" }
+      ],
+      correct: "a",
+      explain: "Agent success requires accomplishing the requested task without unauthorized side effects. Evaluate tool permissions, policy compliance and the full execution trace, as well as the final response."
+    },
+    {
+      id: "q45", topic: "agent", topicLabel: "AGENTIC AI", difficulty: "realistic",
+      prompt: "A debugging agent's trace contains sensitive customer fields and raw credentials returned from a tool. What should your observability design enforce?",
+      options: [
+        { id: "a", text: "Store every raw field indefinitely for complete visibility" },
+        { id: "b", text: "Redact secrets and unnecessary personal data, with restricted trace access" },
+        { id: "c", text: "Share production traces with all employees for faster debugging" },
+        { id: "d", text: "Disable every trace and rely only on user ratings" }
+      ],
+      correct: "b",
+      explain: "Useful observability need not expose secrets. Collect the minimum diagnostic evidence, mask sensitive fields at ingestion, restrict access and retention, and keep appropriate identifiers and outcome metadata for investigation."
     }
   ];
+  // Each attempt has 5 questions per topic, with a fixed difficulty mix.
+  // A copied array is shuffled (Fisher-Yates); never mutate the question bank.
+  var QUIZ_TOPICS = ["fund", "judg", "agent"];
+  var QUIZ_DIFFICULTIES = [
+    { id: "conceptual", count: 1 },
+    { id: "moderate", count: 2 },
+    { id: "realistic", count: 2 }
+  ];
+
+  function shuffleCopy(items) {
+    var shuffled = items.slice();
+    for (var i = shuffled.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+    return shuffled;
+  }
+
+  // Shuffle options and re-label A-D, keeping the correct answer mapped to
+  // its new letter. The stored answer ID, review and timeout all use this copy.
+  function randomizeOptions(question) {
+    var correctId = null;
+    var labels = ["a", "b", "c", "d"];
+    var options = shuffleCopy(question.options).map(function (option, index) {
+      var newId = labels[index];
+      if (option.id === question.correct) correctId = newId;
+      return { id: newId, text: option.text };
+    });
+    return Object.assign({}, question, { options: options, correct: correctId });
+  }
+
+  // Retake: exclude the immediately preceding attempt. With five questions
+  // in every cell and at most two drawn per cell, every retake can be disjoint.
+  // If the bank is edited later and lacks capacity, prefer fresh questions,
+  // filling any shortfall from the previous attempt rather than breaking scoring.
+  function createQuizAttempt(previousQuestions) {
+    var previousIds = new Set((previousQuestions || []).map(function (question) {
+      return question.id;
+    }));
+    var selected = [];
+    QUIZ_TOPICS.forEach(function (topic) {
+      QUIZ_DIFFICULTIES.forEach(function (difficulty) {
+        var pool = QUESTION_BANK.filter(function (question) {
+          return question.topic === topic && question.difficulty === difficulty.id;
+        });
+        if (pool.length < difficulty.count) {
+          throw new Error("Quiz bank has too few questions for " + topic + "/" + difficulty.id);
+        }
+        var fresh = shuffleCopy(pool.filter(function (question) {
+          return !previousIds.has(question.id);
+        }));
+        if (fresh.length < difficulty.count) {
+          fresh = fresh.concat(shuffleCopy(pool.filter(function (question) {
+            return previousIds.has(question.id);
+          })));
+        }
+        selected = selected.concat(fresh.slice(0, difficulty.count));
+      });
+    });
+    // Interleave the categories and difficulty levels; each category still
+    // contributes exactly five answers to the existing topic breakdown.
+    return shuffleCopy(selected).map(randomizeOptions);
+  }
+
+  var QUESTIONS = createQuizAttempt([]);
 
   var TOTAL = QUESTIONS.length;
   var TIME_PER_Q = 30; // seconds
@@ -1149,8 +1577,11 @@
   });
 
   document.getElementById("retake-btn").addEventListener("click", function () {
+    clearQuizTimer();
+    QUESTIONS = createQuizAttempt(QUESTIONS);
     state.idx = 0;
     state.answers = {};
+    buildSegments();
     screenResults.hidden = true;
     screenQuiz.hidden = false;
     renderQuestion();
@@ -1313,17 +1744,17 @@
     if (total >= 12) {
       band = "AI PM READY";
       headline = "You already think like an AI PM.";
-      copy = "Strong instincts across fundamentals, judgment, and agentic concepts. The gap between you and a hire-ready AI PM is now depth and real-world reps, not basics.";
+      copy = "Strong performance on this attempt. Deepen your skills through realistic product cases, hands-on prototypes and interview practice.";
       ctaHeadline = "Go from ready to interview-proven";
     } else if (total >= 7) {
       band = "BUILDING THE BASE";
       headline = "You've got real foundations — with clear gaps to close.";
-      copy = "You're ahead of most PMs attempting this transition, but a few of the misses above are exactly the kind of gaps that show up in AI PM interviews.";
+      copy = "You answered several scenarios correctly. Use your topic breakdown to identify which fundamentals, decisions or agentic AI concepts need more practice.";
       ctaHeadline = "Close the gaps with a structured program";
     } else {
       band = "JUST STARTING OUT";
       headline = "This is the right moment to start — not a red flag.";
-      copy = "Most PMs score here before formal AI PM training — the fundamentals, frameworks, and vocabulary just haven't been taught to you yet in a structured way.";
+      copy = "Start with the concepts and explanations in your results, then practice applying them to realistic AI product scenarios.";
       ctaHeadline = "Start your AI PM journey";
     }
     document.getElementById("band-label").textContent = band;
